@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TECH SAMP | Форум сервера</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-main: #0a0a0f;
+            --bg-secondary: #12101b;
+            --bg-card: #171422;
+            --bg-input: #1e1a2d;
+            --accent: #7c3aed;
+            --accent-light: #a855f7;
+            --accent-glow: rgba(124, 58, 237, 0.3);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border-color: rgba(124, 58, 237, 0.15);
+            --shadow-glow: 0 0 25px rgba(124, 58, 237, 0.2);
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .parallax-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .parallax-layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            will-change: transform;
+            transition: transform 0.15s ease-out;
+        }
+
+        .parallax-dot {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+            opacity: 0.12;
+            filter: blur(20px);
+        }
+
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 20%, rgba(124, 58, 237, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(124, 58, 237, 0.04) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .page-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            padding: 20px 40px;
+            backdrop-filter: blur(12px);
+            background: rgba(10, 10, 15, 0.7);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 22px;
+        }
+
+        .logo svg {
+            width: 40px;
+            height: 40px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--accent-light);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-light));
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .user-panel {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .btn {
+            padding: 10px 22px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(124, 58, 237, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(124, 58, 237, 0.1);
+            color: var(--accent-light);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(124, 58, 237, 0.2);
+            border-color: var(--accent);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: var(--danger);
+        }
+
+        .btn-block {
+            width: 100%;
+            justify-content: center;
+        }
+
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+
+        .hero-section {
+            text-align: center;
+            margin-bottom: 60px;
+            padding: 60px 20px;
+            background: linear-gradient(180deg, rgba(124, 58, 237, 0.05) 0%, transparent 100%);
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        }
+
+        .hero-title {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #fff 0%, var(--accent-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .forum-section {
+            margin-bottom: 40px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .forum-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .forum-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: var(--accent);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .forum-card:hover {
+            transform: translateY(-3px);
+            background: #1a1627;
+            border-color: rgba(124, 58, 237, 0.3);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .forum-card:hover::before {
+            transform: scaleY(1);
+        }
+
+        .forum-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .forum-card-title {
+            font-weight: 600;
+            font-size: 17px;
+            margin-bottom: 4px;
+        }
+
+        .forum-card-desc {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .forum-card-stats {
+            display: flex;
+            gap: 24px;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-purple {
+            background: rgba(124, 58, 237, 0.2);
+            color: var(--accent-light);
+        }
+
+        .search-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
+            transition: all 0.3s ease;
+        }
+
+        .search-bar:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+        }
+
+        .search-bar input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 15px;
+            font-family: inherit;
+        }
+
+        .search-bar input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 60px;
+        }
+
+        /* Модальные окна */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 15, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 32px;
+            width: 100%;
+            max-width: 420px;
+            transform: translateY(30px);
+            transition: transform 0.3s ease;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(124, 58, 237, 0.1);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(124, 58, 237, 0.2);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+        }
+
+        .form-footer {
+            margin-top: 24px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .form-footer a {
+            color: var(--accent-light);
+            text-decoration: none;
+        }
+
+        /* Профиль пользователя */
+        .profile-header {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 120px;
+            background: linear-gradient(180deg, rgba(124, 58, 237, 0.15) 0%, transparent 100%);
+        }
+
+        .profile-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            gap: 32px;
+            align-items: flex-start;
+        }
+
+        .profile-avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: 16px;
+            border: 3px solid var(--accent);
+            background: var(--bg-input);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-avatar:hover .avatar-overlay {
+            opacity: 1;
+        }
+
+        .avatar-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(10, 10, 15, 0.7);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .profile-info {
+            flex: 1;
+            padding-top: 16px;
+        }
+
+        .profile-username {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: 32px;
+            margin-top: 20px;
+        }
+
+        .profile-stat-item {
+            text-align: center;
+        }
+
+        .profile-stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--accent-light);
+        }
+
+        .profile-stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 32px;
+            background: var(--bg-card);
+            padding: 6px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+        }
+
+        .tab {
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .tab:hover:not(.active) {
+            background: rgba(124, 58, 237, 0.1);
+            color: var(--accent-light);
+        }
+
+        .settings-group {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .settings-group-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .settings-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+        }
+
+        .settings-label {
+            font-size: 15px;
+        }
+
+        .settings-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* Аватар кроппер */
+        .avatar-upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .avatar-upload-area:hover {
+            border-color: var(--accent);
+            background: rgba(124, 58, 237, 0.05);
+        }
+
+        .avatar-preview {
+            width: 200px;
+            height: 200px;
+            border-radius: 12px;
+            margin: 0 auto 20px;
+            overflow: hidden;
+            border: 2px solid var(--accent);
+        }
+
+        .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .user-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .user-avatar-small {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 2px solid var(--accent);
+            overflow: hidden;
+        }
+
+        .user-avatar-small img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 8px;
+            min-width: 180px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .dropdown-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            padding: 10px 14px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(124, 58, 237, 0.1);
+            color: var(--accent-light);
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 6px 0;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-main);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 4px;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 16px 20px;
+            }
+
+            main {
+                padding: 20px;
+            }
+
+            .hero-title {
+                font-size: 32px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+            
+            .profile-content {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            
+            .profile-stats {
+                justify-content: center;
+            }
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="parallax-container" id="parallax">
+        <div class="parallax-layer" data-speed="0.02" id="layer1"></div>
+        <div class="parallax-layer" data-speed="0.04" id="layer2"></div>
+        <div class="parallax-layer" data-speed="0.06" id="layer3"></div>
+    </div>
+    
+    <div class="bg-gradient"></div>
+
+    <div class="page-wrapper">
+        <header>
+            <div class="header-container">
+                <a href="#" class="logo" onclick="showPage('main'); return false;">
+                    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="4" y="4" width="32" height="32" rx="8" fill="url(#logoGradient)"/>
+                        <path d="M14 12L20 28L26 12" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <defs>
+                            <linearGradient id="logoGradient" x1="0" y1="0" x2="40" y2="40">
+                                <stop stop-color="#7c3aed"/>
+                                <stop offset="1" stop-color="#a855f7"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    TECH SAMP
+                </a>
+
+                <nav class="nav-links">
+                    <a href="#" class="nav-link" onclick="showPage('main'); return false;">Главная</a>
+                    <a href="#" class="nav-link">Форум</a>
+                    <a href="#" class="nav-link">Новости</a>
+                    <a href="#" class="nav-link">Правила</a>
+                    <a href="#" class="nav-link">Мониторинг</a>
+                </nav>
+
+                <div class="user-panel" id="userPanel">
+                    <button class="btn btn-secondary" onclick="openModal('loginModal')">Войти</button>
+                    <button class="btn btn-primary" onclick="openModal('registerModal')">Регистрация</button>
+                </div>
+                
+                <div class="user-panel hidden" id="loggedPanel">
+                    <div class="user-header" onclick="toggleDropdown()">
+                        <div class="user-avatar-small" id="headerAvatar">
+                            <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="18" cy="14" r="6" fill="#94a3b8"/>
+                                <path d="M6 30C6 23.37 11.37 18 18 18C24.63 18 30 23.37 30 30H6Z" fill="#94a3b8"/>
+                            </svg>
+                        </div>
+                        <span id="headerUsername">Пользователь</span>
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M4 6L8 10L12 6" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    
+                    <div class="dropdown-menu" id="userDropdown">
+                        <div class="dropdown-item" onclick="showPage('profile'); toggleDropdown();">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="8" cy="6" r="3" stroke="#94a3b8" stroke-width="1.5"/>
+                                <path d="M2 14C2 10.69 4.69 8 8 8C11.31 8 14 10.69 14 14" stroke="#94a3b8" stroke-width="1.5"/>
+                            </svg>
+                            Личный кабинет
+                        </div>
+                        <div class="dropdown-item">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M8 3V9M8 13V13.01" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+                            </svg>
+                            Настройки
+                        </div>
+                        <div class="dropdown-divider"></div>
+                        <div class="dropdown-item" style="color: #ef4444" onclick="logout()">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M6 4H4C3.46957 4 2.96086 4.21071 2.58579 4.58579C2.21071 4.96086 2 5.46957 2 6V10C2 10.5304 2.21071 11.0391 2.58579 11.4142C2.96086 11.7893 3.46957 12 4 12H6" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M10 8L6 8M10 8L8 6M10 8L8 10" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            Выйти
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main id="mainPage">
+            <section class="hero-section">
+                <h1 class="hero-title">Добро пожаловать на TECH SAMP</h1>
+                <p class="hero-subtitle">Официальный форум одного из самых старейших и стабильных серверов SA-MP. Общайтесь, делитесь опытом и находите новых друзей.</p>
+            </section>
+
+            <div class="search-bar">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="9" cy="9" r="6" stroke="#94a3b8" stroke-width="2"/>
+                    <path d="M14 14L18 18" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <input type="text" placeholder="Поиск по форуму, темам, пользователям...">
+            </div>
+
+            <section class="forum-section">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M4 5H20V19H4V5Z" stroke="#a855f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M9 9H15" stroke="#a855f7" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M9 13H15" stroke="#a855f7" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M9 17H12" stroke="#a855f7" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        Основные разделы
+                    </h2>
+                    <span class="badge badge-purple">12 разделов</span>
+                </div>
+
+                <div class="forum-card">
+                    <div class="forum-card-header">
+                        <div>
+                            <div class="forum-card-title">Объявления и новости сервера</div>
+                            <div class="forum-card-desc">Официальные анонсы, обновления и важные события сервера. Только информация от администрации.</div>
+                        </div>
+                        <div class="forum-card-stats">
+                            <div class="stat-item">
+                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M3 7H11M7 3V11" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+                                </svg>
+                                1.247 тем
+                            </div>
+                            <div class="stat-item">
+                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M7 2C4.24 2 2 4.24 2 7C2 9.76 4.24 12 7 12C8.65 12 10.14 11.22 11.1 9.9L12 12L10.9 11.1C9.76 12.14 8.43 12.7 7 12C7 12 7 12 7 12" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                18.432 сообщения
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="forum-card">
+                    <div class="forum-card-header">
+                        <div>
+                            <div class="forum-card-title">Общий раздел</div>
+                            <div class="forum-card-desc">Общение на любые темы, знакомства, оффтоп и всё что не относится к другим разделам.</div>
+                        </div>
+                        <div class="forum-card-stats">
+                            <div class="stat-item">
+                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M3 7H11M7 3V11" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+                                </svg>
+                                7.892 темы
+                            </div>
+                            <div class="stat-item">
+                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M7 2C4.24 2 2 4.24 2 7C2 9.76 4.24 12 7 12C8.65 12 10.14 11.22 11.1 9.9L12 12L10.9 11.1C9.76 12.14 8.43 12.7 7 12C7 12 7 12 7 12" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                124.781 сообщение
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="forum-card">
+                    <div class="forum-card-header">
+                        <div>
+                            <div class="forum-card-title">Игровой раздел</div>
+                            <div class="forum-card-desc">Обсуждение игровых механик, фракций, работ, ивентов и всего что происходит на сервере.</div>
+                        </div>
+                        <div class="forum-card-stats">
+                            <div class="stat-item">
+                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M3 7H11M7 3V11" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+                                </svg>
+                                12.456 тем
+                            </div>
+                            <div class="stat-item">
+                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M7 2C4.24 2 2 4.24 2 7C2 9.76 4.24 12 7 12C8.65 12 10.14 11.22 11.1 9.9L12 12L10.9 11.1C9.76 12.14 8.43 12.7 7 12C7 12 7 12 7 12" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                187.234 сообщения
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="forum-card">
+                    <div class="forum-card-header">
+                        <div>
+                            <div class="forum-card-title">Поддержка и жалобы</div>
+                            <div class="forum-card-desc">Техническая помощь, отчеты о багах, жалобы на игроков и обращения к администрации.</div>
+                        </div>
+                        <div class="forum-card-stats">
+                            <div class="stat-item">
+                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M3 7H11M7 3V11" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+                                </svg>
+                                4.321 тема
+                            </div>
+                            <div class="stat-item">
+                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M7 2C4.24 2 2 4.24 2 7C2 9.76 4.24 12 7 12C8.65 12 10.14 11.22 11.1 9.9L12 12L10.9 11.1C9.76 12.14 8.43 12.7 7 12C7 12 7 12 7 12" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                32.156 сообщений
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Страница профиля -->
+        <main id="profilePage" class="hidden">
+            <div class="profile-header">
+                <div class="profile-content">
+                    <div class="profile-avatar" onclick="openModal('avatarModal')">
+                        <div id="profileAvatarImg">
+                            <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="32" cy="24" r="10" fill="#94a3b8"/>
+                                <path d="M12 52C12 40.95 20.95 32 32 32C43.05 32 52 40.95 52 52H12Z" fill="#94a3b8"/>
+                            </svg>
+                        </div>
+                        <div class="avatar-overlay">
+                            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 6V26M6 16H26" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            <span>Изменить аватар</span>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-info">
+                        <div class="profile-username" id="profileUsername">Игрок</div>
+                        <div style="color: var(--text-secondary); margin-bottom: 8px;">Участник с 07.04.2026</div>
+                        <div class="badge badge-purple">Игрок</div>
+                        
+                        <div class="profile-stats">
+                            <div class="profile-stat-item">
+                                <div class="profile-stat-value">157</div>
+                                <div class="profile-stat-label">Сообщений</div>
+                            </div>
+                            <div class="profile-stat-item">
+                                <div class="profile-stat-value">42</div>
+                                <div class="profile-stat-label">Реакций</div>
+                            </div>
+                            <div class="profile-stat-item">
+                                <div class="profile-stat-value">312</div>
+                                <div class="profile-stat-label">Часов в игре</div>
+                            </div>
+                            <div class="profile-stat-item">
+                                <div class="profile-stat-value">12</div>
+                                <div class="profile-stat-label">Уровень</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tabs">
+                <div class="tab active">Основные</div>
+                <div class="tab">Настройки</div>
+                <div class="tab">Безопасность</div>
+                <div class="tab">Игровой профиль</div>
+            </div>
+            
+            <div class="settings-group">
+                <div class="settings-group-title">Основные настройки</div>
+                
+                <div class="settings-row">
+                    <div>
+                        <div class="settings-label">Отображаемое имя</div>
+                        <div class="settings-desc">Имя которое будет видно другим пользователям на форуме</div>
+                    </div>
+                    <input type="text" class="form-input" style="max-width: 250px" id="usernameInput" placeholder="Никнейм">
+                </div>
+                
+                <div class="settings-row">
+                    <div>
+                        <div class="settings-label">Email адрес</div>
+                        <div class="settings-desc">Используется для восстановления доступа</div>
+                    </div>
+                    <input type="email" class="form-input" style="max-width: 250px" placeholder="email@example.com">
+                </div>
+            </div>
+            
+            <div class="settings-group">
+                <div class="settings-group-title">Приватность</div>
+                
+                <div class="settings-row">
+                    <div>
+                        <div class="settings-label">Показывать онлайн статус</div>
+                        <div class="settings-desc">Другие пользователи будут видеть что вы сейчас на сайте</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <div class="settings-row">
+                    <div>
+                        <div class="settings-label">Принимать личные сообщения</div>
+                        <div class="settings-desc">Разрешить другим пользователям отправлять вам ЛС</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            
+            <button class="btn btn-primary" onclick="saveProfile()">Сохранить изменения</button>
+            <button class="btn btn-danger" style="margin-left: 12px;" onclick="logout()">Выйти из аккаунта</button>
+        </main>
+
+        <footer>
+            <p>© 2026 TECH SAMP. Все права защищены. Форум создан для игроков сервера SA-MP.</p>
+        </footer>
+    </div>
+    
+    <!-- Модалка авторизации -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Вход на форум</div>
+                <button class="modal-close" onclick="closeModal('loginModal')">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 4L12 12M12 4L4 12" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">Логин или Email</label>
+                    <input type="text" class="form-input" id="loginEmail" required placeholder="Введите логин или почту">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Пароль</label>
+                    <input type="password" class="form-input" id="loginPassword" required placeholder="Введите пароль">
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">Войти</button>
+                
+                <div class="form-footer">
+                    Еще нет аккаунта? <a href="#" onclick="closeModal('loginModal'); openModal('registerModal'); return false;">Зарегистрироваться</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Модалка регистрации -->
+    <div class="modal-overlay" id="registerModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Регистрация</div>
+                <button class="modal-close" onclick="closeModal('registerModal')">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 4L12 12M12 4L4 12" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <form onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label class="form-label">Игровой никнейм</label>
+                    <input type="text" class="form-input" id="regUsername" required placeholder="Введите никнейм">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Email адрес</label>
+                    <input type="email" class="form-input" id="regEmail" required placeholder="email@example.com">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Пароль</label>
+                    <input type="password" class="form-input" id="regPassword" required placeholder="Минимум 6 символов">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Повторите пароль</label>
+                    <input type="password" class="form-input" id="regPasswordConfirm" required placeholder="Повторите пароль">
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">Зарегистрироваться</button>
+                
+                <div class="form-footer">
+                    Уже есть аккаунт? <a href="#" onclick="closeModal('registerModal'); openModal('loginModal'); return false;">Войти</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Модалка загрузки аватара -->
+    <div class="modal-overlay" id="avatarModal">
+        <div class="modal" style="max-width: 500px;">
+            <div class="modal-header">
+                <div class="modal-title">Загрузка аватара</div>
+                <button class="modal-close" onclick="closeModal('avatarModal')">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 4L12 12M12 4L4 12" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="avatar-upload-area" onclick="document.getElementById('avatarFile').click()">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M24 12V36M12 24H36" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+                <div style="margin-top: 12px; color: var(--text-secondary)">Нажмите для выбора изображения</div>
+                <div style="font-size: 13px; color: var(--text-secondary); margin-top: 4px">PNG, JPG до 5 МБ</div>
+                <input type="file" id="avatarFile" accept="image/*" style="display: none" onchange="handleAvatarSelect(event)">
+            </div>
+            
+            <div class="avatar-preview hidden" id="avatarPreviewContainer">
+                <img id="avatarPreview">
+            </div>
+            
+            <button class="btn btn-primary btn-block hidden" id="saveAvatarBtn" onclick="saveAvatar()">Установить аватар</button>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let selectedAvatar = null;
+        
+        // Parallax эффект реагирующий на движение курсора
+        const parallax = document.getElementById('parallax');
+        const layers = document.querySelectorAll('.parallax-layer');
+        
+        // Генерация точек для параллакса
+        function generateDots(layer, count) {
+            for(let i = 0; i < count; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'parallax-dot';
+                dot.style.left = Math.random() * 100 + '%';
+                dot.style.top = Math.random() * 100 + '%';
+                dot.style.width = (Math.random() * 200 + 100) + 'px';
+                dot.style.height = dot.style.width;
+                layer.appendChild(dot);
+            }
+        }
+        
+        generateDots(document.getElementById('layer1'), 6);
+        generateDots(document.getElementById('layer2'), 8);
+        generateDots(document.getElementById('layer3'), 10);
+
+        document.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth - 0.5) * 2;
+            const y = (e.clientY / window.innerHeight - 0.5) * 2;
+            
+            layers.forEach(layer => {
+                const speed = parseFloat(layer.dataset.speed);
+                const moveX = x * speed * 100;
+                const moveY = y * speed * 100;
+                layer.style.transform = `translate(${moveX}px, ${moveY}px)`;
+            });
+        });
+
+        // Плавная анимация при скролле
+        document.querySelectorAll('.forum-card').forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, index * 100);
+        });
+        
+        // Модальные окна
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        
+        // Авторизация
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            currentUser = {
+                username: email.split('@')[0],
+                email: email,
+                avatar: null
+            };
+            
+            localStorage.setItem('techsamp_user', JSON.stringify(currentUser));
+            updateUserUI();
+            closeModal('loginModal');
+        }
+        
+        // Регистрация
+        function handleRegister(e) {
+            e.preventDefault();
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            
+            currentUser = {
+                username: username,
+                email: email,
+                avatar: null
+            };
+            
+            localStorage.setItem('techsamp_user', JSON.stringify(currentUser));
+            updateUserUI();
+            closeModal('registerModal');
+        }
+        
+        // Выход
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('techsamp_user');
+            updateUserUI();
+            showPage('main');
+        }
+        
+        // Обновление интерфейса пользователя
+        function updateUserUI() {
+            if(currentUser) {
+                document.getElementById('userPanel').classList.add('hidden');
+                document.getElementById('loggedPanel').classList.remove('hidden');
+                document.getElementById('headerUsername').textContent = currentUser.username;
+                document.getElementById('profileUsername').textContent = currentUser.username;
+                document.getElementById('usernameInput').value = currentUser.username;
+                
+                if(currentUser.avatar) {
+                    document.getElementById('headerAvatar').innerHTML = `<img src="${currentUser.avatar}">`;
+                    document.getElementById('profileAvatarImg').innerHTML = `<img src="${currentUser.avatar}">`;
+                }
+            } else {
+                document.getElementById('userPanel').classList.remove('hidden');
+                document.getElementById('loggedPanel').classList.add('hidden');
+            }
+        }
+        
+        // Дропдаун пользователя
+        function toggleDropdown() {
+            document.getElementById('userDropdown').classList.toggle('active');
+        }
+        
+        document.addEventListener('click', (e) => {
+            if(!e.target.closest('.user-header')) {
+                document.getElementById('userDropdown').classList.remove('active');
+            }
+        });
+        
+        // Переключение страниц
+        function showPage(page) {
+            document.getElementById('mainPage').classList.add('hidden');
+            document.getElementById('profilePage').classList.add('hidden');
+            
+            if(page === 'main') {
+                document.getElementById('mainPage').classList.remove('hidden');
+            } else if(page === 'profile') {
+                document.getElementById('profilePage').classList.remove('hidden');
+            }
+        }
+        
+        // Загрузка аватара
+        function handleAvatarSelect(e) {
+            const file = e.target.files[0];
+            if(file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    selectedAvatar = event.target.result;
+                    document.getElementById('avatarPreview').src = selectedAvatar;
+                    document.getElementById('avatarPreviewContainer').classList.remove('hidden');
+                    document.getElementById('saveAvatarBtn').classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        function saveAvatar() {
+            if(selectedAvatar && currentUser) {
+                currentUser.avatar = selectedAvatar;
+                localStorage.setItem('techsamp_user', JSON.stringify(currentUser));
+                
+                document.getElementById('headerAvatar').innerHTML = `<img src="${selectedAvatar}">`;
+                document.getElementById('profileAvatarImg').innerHTML = `<img src="${selectedAvatar}">`;
+                
+                closeModal('avatarModal');
+                selectedAvatar = null;
+                document.getElementById('avatarPreviewContainer').classList.add('hidden');
+                document.getElementById('saveAvatarBtn').classList.add('hidden');
+            }
+        }
+        
+        function saveProfile() {
+            if(currentUser) {
+                currentUser.username = document.getElementById('usernameInput').value;
+                localStorage.setItem('techsamp_user', JSON.stringify(currentUser));
+                updateUserUI();
+                alert('Настройки сохранены!');
+            }
+        }
+        
+        // Проверка сессии при загрузке
+        window.addEventListener('load', () => {
+            const saved = localStorage.getItem('techsamp_user');
+            if(saved) {
+                currentUser = JSON.parse(saved);
+                updateUserUI();
+            }
+        });
+    </script>
+</body>
+</html>
